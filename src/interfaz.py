@@ -4,7 +4,7 @@
 """
 Dibuja la interfaz de la app y barra de progreso de descarga/copia de archivos
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -12,8 +12,9 @@ import time
 import re
 import sys
 import colorama
+import threading
 from colorama import Style
-from textwrap import fill
+from textwrap import TextWrapper
 
 # Imports Simi
 from i18n import TEXTOS
@@ -31,8 +32,57 @@ PADDING_EXT = 4
 # Compila el regex una sola vez al iniciar la app
 _COLOR_CODE_PATTERN = re.compile(r'\x1b\[[0-9;]*m')
 
+class _EnvolvedorRutas(TextWrapper):
+    """ Igual que TextWrapper pero también permite cortar la línea después de "\\" y "/" (rutas sin espacios) """
+    wordsep_re = re.compile(r'(\s+|[^\s\\/]*[\\/]|[^\s\\/]+)')
+
+_ENVOLVEDOR = _EnvolvedorRutas(width=ANCHO_PANTALLA - 4 - PADDING_INT * 2)
+
+class TextoAnimado:
+    """
+    Muestra un texto con puntos animados dentro de la caja mientras se ejecuta una tarea larga
+    Uso: with TextoAnimado("Buscando..."):
+    No imprimir nada más mientras está activo, ya que reescribe la línea con \\r
+    """
+    def __init__(self, texto, intervalo=0.4, borrar_al_salir=False):
+        self.texto = texto.rstrip('.')
+        self.intervalo = intervalo
+        self.borrar_al_salir = borrar_al_salir
+        self._detener = threading.Event()
+        self._hilo = threading.Thread(target=self._animar, daemon=True)
+
+    def _linea(self, puntos):
+        ancho_disponible = ANCHO_PANTALLA - 4 - PADDING_INT * 2
+        texto = f"{self.texto}{'.' * puntos}".ljust(ancho_disponible)
+        return f'\r{" " * PADDING_EXT}│ {" " * PADDING_INT}{texto}{" " * PADDING_INT} │'
+
+    def _animar(self):
+        puntos = 0
+        while True:
+            sys.stdout.write(self._linea(puntos))
+            sys.stdout.flush()
+            if self._detener.wait(self.intervalo):
+                break
+            puntos = (puntos + 1) % 4
+
+    def __enter__(self):
+        self._hilo.start()
+        return self
+
+    def __exit__(self, *args):
+        self._detener.set()
+        self._hilo.join()
+
+        if self.borrar_al_salir:
+            sys.stdout.write('\r') # DisplayTerminal borra la línea con \r, el siguiente mensaje ocupa su lugar
+            sys.stdout.flush()
+        else:
+            sys.stdout.write(self._linea(3) + '\n')
+            sys.stdout.flush()
+            muestra_contenido("") # Línea vacía de separación
+
 class BarraProgreso:
-    def __init__(self, total, modo='descarga', tiempo_actualizacion=0.1):
+    def __init__(self, total, modo='descarga', tiempo_actualizacion=0.1, duracion=None):
         """
         Barra de progreso que se muestra al descargar, copiar o extraer archivos
 
@@ -40,11 +90,13 @@ class BarraProgreso:
             total (int): Total de unidades a procesar (bytes si se descarga, archivos si se copia o descomprime)
             modo (str): Modo de operación - 'descarga', 'unzip', 'copia'
             tiempo_actualizacion (float): Intervalo de tiempo en segundos para mostrar los updates en pantalla
+            duracion (float): Si se indica, se muestra este tiempo (en segundos) en lugar del tiempo transcurrido
         """
         self.total = total
         self.actual = 0
         self.modo = modo.lower()
         self.tiempo_inicio = time.time()
+        self.duracion = duracion
         self.ultima_actualizacion = 0
         self.tiempo_actualizacion = tiempo_actualizacion
         self.item_actual = ""
@@ -58,13 +110,9 @@ class BarraProgreso:
             },
             'unzip': {
                 'unidad': 'files',
-                'sufijo_velocidad': '/s',
-                'formato_func': self._formato_cantidad,
             },
             'copia': {
                 'unidad': 'files',
-                'sufijo_velocidad': '/s',
-                'formato_func': self._formato_cantidad,
             }
         }
 
@@ -85,6 +133,14 @@ class BarraProgreso:
         """ Formatea contador para que muestre un único número """
         return str(int(contador))
 
+    @staticmethod
+    def _formato_tiempo(segundos):
+        """ Formatea segundos como '10.2s', o como '1m 2s' si pasa de 60 segundos """
+        segundos = round(segundos, 1)
+        if segundos < 60:
+            return f"{segundos:.1f}s"
+        return f"{int(segundos // 60)}m {int(segundos % 60)}s"
+
     def actualiza(self, incremento, item_actual=""):
         """
         Progreso de la actualización de la barra
@@ -104,43 +160,29 @@ class BarraProgreso:
 
     def muestra_progreso(self):
         """ Muestra la barra de progreso """
-        # Calcula el progreso
         porcentaje = int((self.actual / self.total) * 100) if self.total > 0 else 0
-
-        # Calcula la velocidad
-        tiempo_transcurrido = time.time() - self.tiempo_inicio
-        velocidad = self.actual / tiempo_transcurrido if tiempo_transcurrido > 0 else 0
-
-        # Get configuración según modo
-        config = self.config_modo[self.modo]
+        tiempo_transcurrido = self.duracion if self.duracion is not None else time.time() - self.tiempo_inicio
         ancho_disponible = ANCHO_PANTALLA - 4 - PADDING_INT * 2
 
+        # Lo que se muestra después de la barra depende del modo
         if self.modo == 'descarga':
-            # Formato de descarga (bytes)
+            config = self.config_modo['descarga']
+            velocidad = self.actual / tiempo_transcurrido if tiempo_transcurrido > 0 else 0
             formato_actual = config['formato_func'](self.actual)
             formato_total = config['formato_func'](self.total)
             formato_velocidad = config['formato_func'](velocidad) + config['sufijo_velocidad']
+            detalle = f"{formato_actual}/{formato_total} [{formato_velocidad}]"
+        else: # unzip / copia
+            detalle = f"{self.actual}/{self.total} archivos [{self._formato_tiempo(tiempo_transcurrido)}]"
 
-            # Calcula espacios para la barra de progreso
-            partes_texto = f"{porcentaje:3d}% || {formato_actual}/{formato_total} [{formato_velocidad}]"
-            longitud_texto = len(partes_texto)
-            ancho_barra = max(10, ancho_disponible - longitud_texto)
+        # Calcula espacios para la barra de progreso
+        prefijo = f"{porcentaje:3d}%  "
+        sufijo = f"  {detalle}"
+        ancho_barra = max(10, ancho_disponible - len(prefijo) - len(sufijo))
+        ancho_completado = int((self.actual / self.total) * ancho_barra) if self.total > 0 else 0
+        barra = "●" * ancho_completado + "○" * (ancho_barra - ancho_completado)
 
-            ancho_completado = int((self.actual / self.total) * ancho_barra) if self.total > 0 else 0
-            barra = "█" * ancho_completado + "░" * (ancho_barra - ancho_completado)
-
-            texto_progreso = f"{porcentaje:3d}% |{barra}| {formato_actual}/{formato_total} [{formato_velocidad}]"
-
-        else:
-            # Formato para modo unzip/copia (archivos)
-            partes_texto = f"{porcentaje:3d}% || {self.actual}/{self.total} archivos [{velocidad:.1f}/s]"
-            longitud_texto = len(partes_texto)
-            ancho_barra = max(10, ancho_disponible - longitud_texto)
-
-            ancho_completado = int((self.actual / self.total) * ancho_barra) if self.total > 0 else 0
-            barra = "█" * ancho_completado + "░" * (ancho_barra - ancho_completado)
-
-            texto_progreso = f"{porcentaje:3d}% |{barra}| {self.actual}/{self.total} archivos [{velocidad:.1f}/s]"
+        texto_progreso = f"{prefijo}{barra}{sufijo}"
 
         # Acorta si es muy larga
         if len(texto_progreso) > ancho_disponible:
@@ -270,7 +312,7 @@ def muestra_contenido(texto):
 
         # Envuelve el texto si es necesario
         if len(linea_visible) > ancho_disponible:
-            lineas_envueltas = fill(linea_visible, width=ancho_disponible).split("\n")
+            lineas_envueltas = _ENVOLVEDOR.fill(linea_visible).split("\n")
 
             for linea_envuelta in lineas_envueltas:
                 color_a_usar = "".join(codigos_en_linea) if codigos_en_linea else colores_heredados
