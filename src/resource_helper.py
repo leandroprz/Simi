@@ -4,7 +4,7 @@
 """
 Helper para encontrar archivos en entornos de desarrollo y de PyInstaller
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
