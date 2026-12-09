@@ -1,5 +1,15 @@
 # Changelog - Simi
 
+## 3.2
+- Soporte nativo para Apple silicon
+- InDesign, InCopy e Illustrator ahora muestran un mensaje de ayuda luego de cambiar el idioma en caso de que su interfaz se vea mal
+- Solucionado un error relacionado al cierre de los programas de Adobe
+- Cambios cosméticos (tiempos de espera, descarga de paquetes de idioma, barra de progreso, ventana de Simi, texto de la interfaz)
+- Solucionado un error que mostraba mal el tiempo de copiado de archivos en macOS
+- Solucionado un error que adjuntaba archivos de caché del código fuente en los binarios de Windows y macOS
+- Solucionado un error que no permitía hacer click para abrir algunas rutas
+- Solucionado un error que mostraba dos veces un mensaje para ingresar una opción del menú pero no registraba el valor ingresado
+
 ## 3.1
 - Soporte para las versiones 2027 de los programas de Adobe
 - Solucionado un error que mostraba la app como dañada al descargarla en macOS

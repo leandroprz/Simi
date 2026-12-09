@@ -1,5 +1,15 @@
 # Changelog - Simi
 
+## 3.2
+- Native support for Apple silicon
+- InDesign, InCopy, and Illustrator now display a help message after changing the language in case their interfaces appear incorrectly
+- Fixed an issue related to closing Adobe applications
+- Cosmetic improvements (timeouts, language pack downloads, progress bar, Simi window, interface text)
+- Fixed an issue that caused file copy times to be displayed incorrectly on macOS
+- Fixed an issue that caused source code cache files to be included in Windows and macOS binaries
+- Fixed an issue that prevented clicking certain paths to open them
+- Fixed an issue where the menu option prompt was displayed twice, but the entered value was not registered
+
 ## 3.1
 - Support for Adobe 2027 versions
 - Fixed an issue that was showing the app as damaged on macOS
