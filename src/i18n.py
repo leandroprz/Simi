@@ -4,7 +4,7 @@
 """
 Mensajes y texto de la interfaz de Simi en español e inglés
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -12,7 +12,7 @@ _TEXTOS_ES = {
     # Input
     'input_ruta': 'Tipeá la ruta y presioná Enter:',
     'input_opcion': 'Elegí una opción y presioná Enter:',
-    'input_error_menu': 'Elegí una opción del menú:',
+    'input_error_menu': '¡Opción no válida! Elegí una opción del menú:',
     'input_error_sn': 'Ingresá S o N:',
     'input_continuar': 'Presioná Enter para continuar:',
     'ruta_instalacion': 'Ingresá la ruta donde instalaste el programa o presioná Enter para usar la ruta por defecto:',
@@ -35,16 +35,14 @@ _TEXTOS_ES = {
     'intento_cierre_app': 'Se intentará cambiar el idioma sin cerrar el programa, pero es posible que no se cambie correctamente.\nDeberás reiniciar el programa manualmente para ver el nuevo idioma.',
     'error_cierre': 'Ocurrió un error al intentar cerrar',
     'queres_cerrar': '¿Querés cerrarlo? (S/n):',
+    'cerrando': 'Cerrando',
 
     # Admin/sudo
-    'permisos_admin_requeridos': 'Error. Se requieren permisos de Administrador/root para descomprimir en la ruta:',
+    'permisos_admin_requeridos': 'Error. Se requieren permisos de Administrador/root para descomprimir en',
     'ejecutar_como_admin': 'Debes abrir Simi como Administrador.',
     'ejecutar_con_sudo': 'Debes abrir Simi usando sudo.',
-    'no_puede_escribir': 'Error. No se pudo escribir en la ruta:',
+    'no_puede_escribir': 'Error. No se pudo escribir en',
     'ejecutar_admin_sudo': 'Abrí Simi con permisos de Administrador/root.',
-    'cerrar_app': 'Cerrar',
-    'cerrar_app_requiere_permisos': 'Se requieren permisos de Administrador para cerrar',
-    'cerrar_app_error_permisos': 'No se pudieron obtener permisos para cerrar',
     'no_se_detectaron_permisos': 'No tenés permisos de Administrador.',
     'error_ejecutar_comando': 'Error al ejecutar el comando:',
     'error_operacion': 'Error al ejecutar la operación:',
@@ -65,7 +63,7 @@ _TEXTOS_ES = {
     'zip_error_descomprimir': 'Error al descomprimir el archivo',
     'zip_no_valido_1': 'Error. El archivo',
     'zip_no_valido_2': 'no es un paquete de idioma válido.',
-    'zip_permiso_denegado': 'Error. No hay suficientes permisos para descomprimir en la ruta:',
+    'zip_permiso_denegado': 'Error. No hay suficientes permisos para descomprimir en',
     'copia_permiso_denegado': 'Error. No hay suficientes permisos para copiar a la ruta:',
     'zip_error_unzip': 'Ocurrió un error al descomprimir el paquete de idioma:',
     'zip_parametro_requerido': 'Error. Tenés que agregar el parámetro ruta_unzip cuando uses auto_unzip=True.',
@@ -75,8 +73,8 @@ _TEXTOS_ES = {
     # Cambio idioma
     'copiando_idioma': 'Copiando archivos de idioma...',
     'idioma_cambio_exitoso_1': 'El idioma se cambió al',
-    'idioma_cambio_exitoso_2': 'correctamente en la ruta:',
-    'idioma_backup_1': 'Se hizo una copia de seguridad en la ruta:',
+    'idioma_cambio_exitoso_2': 'correctamente en',
+    'idioma_backup_1': 'Se hizo una copia de seguridad en',
     'idioma_backup_2': 'Vas a necesitar ese archivo si algo malió sal.',
     'no_cambio': '¡No se pudo cambiar el idioma!',
     'razones': 'Puede ser por diferentes razones:\n• El programa no está instalado en la ruta que ingresaste\n• La versión que elegiste no está instalada en tu computadora\n• Simi no encontró el archivo application.xml en la ruta que ingresaste\n• El programa no se instaló usando la aplicación Adobe Creative Cloud',
@@ -89,20 +87,21 @@ _TEXTOS_ES = {
     'cambiar_programas': 'Cambiar programas al',
     'cambio_ps': 'Podés elegir el nuevo idioma desde Photoshop, ingresando al menú Editar > Preferencias > Interfaz > Idioma de la interfaz.\nReiniciá Photoshop para ver los cambios.',
     'cambio_ppro': 'Si no ves el nuevo idioma, probá cerrando y abriendo nuevamente Premiere Pro. Al reiniciarlo por segunda vez deberías ver el idioma cambiado.',
+    'cambio_espacio_trabajo': 'Si la interfaz del programa no se ve correcta, podés restaurarla yendo al menú Ventana > Espacio de trabajo y elegir un preset.',
     'error_inesperado': 'Error inesperado:',
     'restauro_correctamente_1': 'El idioma se restauró correctamente al',
-    'restauro_correctamente_2': 'usando la copia de seguridad en la ruta:',
-    'restauro_correctamente_sin_idioma': 'El idioma se restauró correctamente usando la copia de seguridad en la ruta:',
+    'restauro_correctamente_2': 'usando la copia de seguridad en',
+    'restauro_correctamente_sin_idioma': 'El idioma se restauró correctamente usando la copia de seguridad en',
     'restaura_ps': 'Podés volver al idioma anterior desde Photoshop, ingresando al menú Editar > Preferencias > Interfaz > Idioma de la interfaz.\nReiniciá Photoshop para ver los cambios.',
 
     # Conectividad y descarga
-    'archivo_existente': 'Se usará el archivo que se descargó previamente en la ruta:',
+    'archivo_existente': 'Se usará el archivo que se descargó previamente en',
     'descargando': 'Descargando archivo...',
     'buscando_paquete_idioma': 'Buscando paquete de idioma...',
     'descarga_a_medias_1': 'Hubo un problema con la descarga.',
     'descarga_a_medias_2': 'Se descargaron',
     'descarga_a_medias_3': 'pero deberían haberse descargado',
-    'descarga_exitosa': 'El archivo se descargó correctamente en la ruta:',
+    'descarga_exitosa': 'El archivo se descargó correctamente en',
     'error_descarga_idioma': 'No se pudo descargar correctamente el paquete de idioma.',
     'error_descarga': 'No se pudo descargar el archivo.',
     'error_guardar_archivo': 'No se pudo guardar el archivo.',
@@ -144,7 +143,7 @@ _TEXTOS_EN = {
     # Input
     'input_ruta': 'Type the path and press Enter:',
     'input_opcion': 'Choose an option and press Enter:',
-    'input_error_menu': 'Choose an option from the menu:',
+    'input_error_menu': 'Invalid option! Choose an option from the menu:',
     'input_error_sn': 'Enter Y or N:',
     'input_continuar': 'Press Enter to continue:',
     'ruta_instalacion': 'Enter the path where you installed the program or press Enter to use the default path:',
@@ -167,6 +166,7 @@ _TEXTOS_EN = {
     'intento_cierre_app': 'Simi will try to change the language without closing the program, but it may not change correctly.\nYou will need to restart the program manually to see the new language.',
     'error_cierre': 'An error occurred while trying to close',
     'queres_cerrar': 'Do you want to close it? (Y/n):',
+    'cerrando': 'Closing',
 
     # Admin/sudo
     'permisos_admin_requeridos': 'Error. Administrator/root permissions are required to extract to the path:',
@@ -174,9 +174,6 @@ _TEXTOS_EN = {
     'ejecutar_con_sudo': 'You must open Simi using sudo.',
     'no_puede_escribir': 'Error. Could not write to the path:',
     'ejecutar_admin_sudo': 'Open Simi with Administrator/root permissions.',
-    'cerrar_app': 'Close',
-    'cerrar_app_requiere_permisos': 'Administrator permissions are required to close',
-    'cerrar_app_error_permisos': 'Could not obtain permissions to close',
     'no_se_detectaron_permisos': 'You do not have Administrator permissions.',
     'error_ejecutar_comando': 'Error executing command:',
     'error_operacion': 'Error executing operation:',
@@ -207,8 +204,8 @@ _TEXTOS_EN = {
     # Language change
     'copiando_idioma': 'Copying language files...',
     'idioma_cambio_exitoso_1': 'The language was successfully changed to',
-    'idioma_cambio_exitoso_2': 'at the path:',
-    'idioma_backup_1': 'A backup was created at the path:',
+    'idioma_cambio_exitoso_2': 'at',
+    'idioma_backup_1': 'A backup was created at',
     'idioma_backup_2': "You'll need that file if something went wrong.",
     'no_cambio': 'An error occurred while changing the language!',
     'razones': 'This may be due to different reasons:\n• The program is not installed at the path you entered\n• The version you chose is not installed on your computer\n• Simi could not find the application.xml file at the path you entered\n• The program was not installed using the Adobe Creative Cloud application',
@@ -221,20 +218,21 @@ _TEXTOS_EN = {
     'cambiar_programas': 'Change programs to',
     'cambio_ps': 'You can choose the new language from Photoshop by going to Edit > Preferences > Interface > UI Language.\nRestart Photoshop to see the changes.',
     'cambio_ppro': "If you don't see the new language, try closing and reopening Premiere Pro. On the second restart you should see the language changed.",
+    'cambio_espacio_trabajo': 'If the program interface looks wrong, you can restore it by going to the menu Window > Workspace and choosing a preset.',
     'error_inesperado': 'Unexpected error:',
     'restauro_correctamente_1': 'The language was successfully restored to',
-    'restauro_correctamente_2': 'using the backup at the path:',
-    'restauro_correctamente_sin_idioma': 'The language was successfully restored using the backup at the path:',
+    'restauro_correctamente_2': 'using the backup at',
+    'restauro_correctamente_sin_idioma': 'The language was successfully restored using the backup at',
     'restaura_ps': 'You can revert to the previous language from Photoshop by going to Edit > Preferences > Interface > UI Language.\nRestart Photoshop to see the changes.',
 
     # Connectivity and download
-    'archivo_existente': 'Using the previously downloaded file at the path:',
+    'archivo_existente': 'Using the previously downloaded file at',
     'descargando': 'Downloading file...',
     'buscando_paquete_idioma': 'Searching language package...',
     'descarga_a_medias_1': 'There was a problem with the download.',
     'descarga_a_medias_2': 'Downloaded',
     'descarga_a_medias_3': 'but should have downloaded',
-    'descarga_exitosa': 'The file was downloaded successfully at the path:',
+    'descarga_exitosa': 'The file was downloaded successfully at',
     'error_descarga_idioma': 'Could not download the language package correctly.',
     'error_descarga': 'Could not download the file.',
     'error_guardar_archivo': 'Could not save the file.',
