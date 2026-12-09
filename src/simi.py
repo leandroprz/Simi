@@ -11,7 +11,7 @@ Versión multiplataforma para Windows y macOS
 
 GUI que muestra una terminal con el script principal main.py
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -26,14 +26,11 @@ import subprocess
 import platform
 from tkinter import font
 from pathlib import Path
-from typing import Optional, Dict, Tuple
+from typing import Optional, Dict
 from tkinterdnd2 import DND_FILES, TkinterDnD
 
 if os.name == 'nt':
     from ctypes import windll
-
-# Imports Simi
-from config import VERSION_ACTUAL_SIMI
 
 # Chequea la info del OS al cargar el módulo
 _SISTEMA_OPERATIVO = platform.system()
@@ -44,7 +41,7 @@ _ES_MACOS = _SISTEMA_OPERATIVO == 'Darwin'
 _REGEX_ESCAPE_ANSI = re.compile(r'\x1b\[((?:\d|;)*)([a-zA-Z])')
 _REGEX_WRAP_WINDOWS = re.compile(r'\[([A-Z]:[^]]*?)\]', re.DOTALL)
 _REGEX_WRAP_MACOS = re.compile(r'\[(/[^]]*?)\]', re.DOTALL)
-_REGEX_CARACTERES_CAJA = re.compile(r'[│─╭╮╯╰┌┐└┘├┤┬┴┼]')
+_REGEX_SALTO_LINEA = re.compile(r'(\S)( *)│\n *│ {4}')
 
 # Patrones y config al cargar el módulo
 if _ES_WINDOWS:
@@ -63,6 +60,23 @@ COLOR_CURSOR = "#f2f2f2" if _ES_WINDOWS else "#9d9d9d"
 
 # Variables
 icono_win = "icono_win.ico"
+
+def _rutas_posibles(texto):
+    """ Devuelve las rutas que resultan de unir las líneas partidas por muestra_contenido """
+    partes = _REGEX_SALTO_LINEA.split(texto)
+    candidatos = [partes[0]]
+
+    for i in range(1, len(partes), 3):
+        ultimo, espacios, resto = partes[i:i + 3]
+        if ultimo in '\\/':
+            separadores = ['']
+        elif len(espacios) == 4:
+            separadores = [' ', '']
+        else:
+            separadores = [' ']
+        candidatos = [c + ultimo + s + resto for c in candidatos for s in separadores]
+
+    return [c.strip() for c in candidatos]
 
 class DisplayTerminal(tk.Text):
     """
@@ -264,58 +278,19 @@ class DisplayTerminal(tk.Text):
         try:
             texto_completo = self.get("1.0", "end")
 
-            # Usa patrón precompilado
-            matches = list(_PATRON_WRAP.finditer(texto_completo))
-
-            for match in matches:
-                ruta_con_saltos = match.group(1)
-
-                # Usa regex precompilado
-                ruta_limpia = _REGEX_CARACTERES_CAJA.sub('', ruta_con_saltos)
-                ruta_limpia = ' '.join(ruta_limpia.split())
-
-                # Destraduce antes de verificar
-                ruta_original = destraducir_ruta(ruta_limpia)
-
-                if not Path(ruta_original).exists():
+            for match in _PATRON_WRAP.finditer(texto_completo):
+                ruta_original = next(
+                    (r for r in map(destraducir_ruta, _rutas_posibles(match.group(1))) if Path(r).exists()),
+                    None
+                )
+                if ruta_original is None:
                     continue
 
-                # Busca esta ruta en el widget
-                pos_corchete = self.search('[', "1.0", "end", nocase=False)
+                inicio = self.index(f"1.0+{match.start(1)}c")
+                fin = self.index(f"1.0+{match.end(1)}c")
 
-                while pos_corchete:
-                    pos_inicio = self.index(f"{pos_corchete}+1c")
-                    pos_actual = pos_inicio
-                    ruta_reconstruida = ""
-                    pos_antes_corchete_cierre = pos_inicio
-                    encontro_cierre = False
-
-                    for _ in range(500):
-                        try:
-                            char = self.get(pos_actual, f"{pos_actual}+1c")
-
-                            if char == ']':
-                                encontro_cierre = True
-                                break
-
-                            if char not in '\n\r│─╭╮╯╰┌┐└┘├┤┬┴┼':
-                                ruta_reconstruida += char
-                                pos_antes_corchete_cierre = self.index(f"{pos_actual}+1c")
-
-                            pos_actual = self.index(f"{pos_actual}+1c")
-
-                        except tk.TclError:
-                            break
-
-                    ruta_reconstruida = ' '.join(ruta_reconstruida.split())
-
-                    if encontro_cierre and ruta_reconstruida == ruta_limpia:
-                        rango_key = f"{pos_inicio}|{pos_antes_corchete_cierre}"
-                        if rango_key not in self.rutas_registradas:
-                            self._registrar_ruta_multilinea(ruta_original, pos_inicio, pos_antes_corchete_cierre)
-                        break
-
-                    pos_corchete = self.search('[', self.index(f"{pos_corchete}+1c"), "end", nocase=False)
+                if f"{inicio}|{fin}" not in self.rutas_registradas:
+                    self._registrar_ruta_multilinea(ruta_original, inicio, fin)
 
         except Exception:
             pass
@@ -341,6 +316,12 @@ class DisplayTerminal(tk.Text):
                 ruta_candidata = ruta_candidata[:-1]
 
             if not ruta_candidata:
+                continue
+
+            fin_linea = texto.find('\n', match.end())
+            if fin_linea == -1:
+                fin_linea = len(texto)
+            if texto[match.start() - 1:match.start()] == '[' and ']' not in texto[match.end():fin_linea]:
                 continue
 
             try:
@@ -597,7 +578,9 @@ class RedireccionaStdin:
 class App(TkinterDnD.Tk):
     """ Ventana principal de la GUI """
     def __init__(self, script_path: str):
-        super().__init__()
+        tk.Tk.__init__(self)
+        self.dnd_disponible = self._carga_tkdnd()
+
         self.script_path = script_path
         self.title(f"Simi")
         self.terminal_font = font.Font(family=TIPOGRAFIA_TERMINAL, size=TAMANIO_TIPOGRAFIA)
@@ -605,7 +588,7 @@ class App(TkinterDnD.Tk):
         if _ES_WINDOWS:
             self._configurar_windows()
         else: # macOS
-            self.geometry("730x580")
+            self.geometry("726x580")
 
         self.configure(bg=COLOR_BG_TERMINAL)
 
@@ -631,12 +614,21 @@ class App(TkinterDnD.Tk):
         )
         self.console.pack(fill=tk.BOTH, expand=True)
 
-        self.console.drop_target_register(DND_FILES) # type: ignore
-        self.console.dnd_bind('<<Drop>>', self.console.arrastrar_soltar) # type: ignore
+        if self.dnd_disponible:
+            self.console.drop_target_register(DND_FILES) # type: ignore
+            self.console.dnd_bind('<<Drop>>', self.console.arrastrar_soltar) # type: ignore
 
         self.console.focus_set()
         self.inicia_thread_script()
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
+
+    def _carga_tkdnd(self) -> bool:
+        """ Carga la librería tkdnd. Si falla (ej: librería incompatible con alguna versión de macOS), la app abre igual sin drag and drop """
+        try:
+            self.TkdndVersion = TkinterDnD._require(self) # type: ignore
+            return True
+        except (tk.TclError, RuntimeError): # tkinterdnd2 convierte el TclError en RuntimeError
+            return False
 
     def _configurar_windows(self) -> None:
         """ Configura la ventana en Windows """
