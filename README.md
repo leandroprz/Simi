@@ -130,17 +130,44 @@ python3 simi.py # macOS
 ### Compilar con PyInstaller
 Creá un archivo `.spec` con el contenido que está más abajo (según tu plataforma), guardalo en la carpeta `/simi` y luego en una consola:
 
+#### Windows
 ```bash
-# Windows
 pip install pyinstaller
 pyinstaller simi.spec --clean
+```
 
-# macOS
+#### macOS Intel
+```bash
 pip3 install pyinstaller
 pyinstaller simi.spec --clean
 ```
 
-Después encontrarás el archivo compilado dentro de la carpeta `/dist`.
+#### macOS Universal
+
+Para compilar un binario universal hacé lo siguiente:
+1. Usá el instalador de python.org ya que es `universal2` e incluye una versión universal de `Tcl/Tk`
+2. Necesitás versiones `universal2` de los paquetes compilados. `colorama` y `requests` son Python puro, esos están bien. `psutil` es el problema, por lo tanto:
+3. Hacé un merge de los wheels de `psutil`. Descargá ambos wheels y luego unilos usando `delocate-merge`:
+
+```bash
+pip3 download psutil --only-binary=:all: --platform macosx_11_0_arm64 --no-deps -d wheels
+pip3 download psutil --only-binary=:all: --platform macosx_10_9_x86_64 --no-deps -d wheels
+pip3 install delocate
+delocate-merge wheels/psutil*x86_64.whl wheels/psutil*arm64.whl -w fused
+pip3 install --force-reinstall fused/psutil*.whl
+```
+
+Revisá que todo esté bien antes de compilar:
+
+```bash
+# psutil debería mostrar ambas plataformas: x86_64 arm64
+lipo -archs $(python3 -c "import psutil._psutil_osx as m; print(m.__file__)")
+
+# Python también debería mostrar lo mismo (usá tu versión instalada): x86_64 arm64
+lipo -archs /Library/Frameworks/Python.framework/Versions/3.11/bin/python3.11
+```
+
+Encontrarás el archivo compilado dentro de la carpeta `/dist` para cada sistema operativo.
 
 ### Archivos .spec para PyInstaller
 
@@ -208,7 +235,7 @@ a = Analysis(
         ('src', 'src'),
     ],
     hiddenimports=[
-        'config', 'main', 'i18n', 'idiomas_adobe', 'interfaz', 'permisos_admin', 'resource_helper', 'shared_state', 'simi', 'traduccion_rutas', 'utils_adobe', 'utils_app', 'utils_archivos', 'utils_adobe_cdn', 'platform', 'os', 'sys', 'psutil', 'lzma', 'webbrowser', 'requests', 'subprocess', 'shutil', 'zipfile', 'ctypes', 'xml.etree.ElementTree', 'colorama', 'textwrap', 'pathlib', 'typing', 'urllib.parse', 're', 'runpy', 'time', 'tkinter', 'threading', 'queue', 'plistlib', 'uuid', 'tempfile', 'tkinterdnd2'
+        'config', 'main', 'i18n', 'idiomas_adobe', 'interfaz', 'permisos_admin', 'resource_helper', 'shared_state', 'simi', 'traduccion_rutas', 'utils_adobe', 'utils_app', 'utils_archivos', 'utils_adobe_cdn', 'platform', 'os', 'sys', 'psutil', 'lzma', 'webbrowser', 'requests', 'subprocess', 'shutil', 'zipfile', 'ctypes', 'xml.etree.ElementTree', 'colorama', 'textwrap', 'pathlib', 'typing', 'urllib.parse', 're', 'runpy', 'time', 'tkinter', 'threading', 'queue', 'plistlib', 'uuid', 'tempfile', 'tkinterdnd2', 'importlib.util', 'asyncio'
     ],
     hookspath=[],
     hooksconfig={},
@@ -253,6 +280,8 @@ app = BUNDLE(
 )
 </pre>
 </details>
+
+Para compilar un binario universal para macOS debes usar `target_arch='universal2'` en lugar de `None`.
 
 Por algún motivo al usar `pyinstaller` con argumentos directamente desde la consola, la app no se compila correctamente y no tengo idea a qué se debe. Por ahí yo soy el inútil, o tal vez PyInstaller es el mañoso :P
 

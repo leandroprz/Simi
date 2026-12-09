@@ -106,7 +106,7 @@ simi/
 - psutil
 - tkinterdnd2
 
-All installed automatically via `Simi.bat` / `Simi.command`
+All installed automatically when running `Simi.bat` / `Simi.command`
 
 ### Dev environment setup
 ```bash
@@ -115,33 +115,60 @@ git clone https://github.com/leandroprz/Simi.git
 cd Simi
 
 # 2. Optional - Create and activate a virtual environment
-python -m venv simi-venv  # Windows/macOS
-simi-venv\Scripts\activate  # Windows
-source simi-venv/bin/activate  # macOS
+python -m venv simi-venv # Windows/macOS
+simi-venv\Scripts\activate # Windows
+source simi-venv/bin/activate # macOS
 
 # 3. Install dependencies
-pip install -r requirements.txt   # Windows
-pip3 install -r requirements.txt  # macOS
+pip install -r requirements.txt # Windows
+pip3 install -r requirements.txt # macOS
 
 # 4. Run the script
-python simi.py   # Windows (run as admin)
-python3 simi.py  # macOS
+python simi.py # Windows (run as admin)
+python3 simi.py # macOS
 ```
 
 ### Building with PyInstaller
 Create a `.spec` file with the content below (according to your platform), save it in the `/simi` folder, then run in a terminal:
 
+#### Windows
 ```bash
-# Windows
 pip install pyinstaller
 pyinstaller simi.spec --clean
+```
 
-# macOS
+#### macOS Intel
+```bash
 pip3 install pyinstaller
 pyinstaller simi.spec --clean
 ```
 
-The compiled file will be inside the `/dist` folder.
+#### macOS Universal
+To build an universal macOS binary do the following:
+
+1. Install the python.org installer, which is `universal2` and includes a universal `Tcl/Tk`
+2. You need `universal2` versions of the compiled packages. `colorama` and `requests` are pure Python, so they're fine. `psutil` is the problem, so:
+3. Merge the `psutil` wheels. Download both wheels, then fuse them with `delocate-merge`:
+
+```bash
+pip3 download psutil --only-binary=:all: --platform macosx_11_0_arm64 --no-deps -d wheels
+pip3 download psutil --only-binary=:all: --platform macosx_10_9_x86_64 --no-deps -d wheels
+pip3 install delocate
+delocate-merge wheels/psutil*x86_64.whl wheels/psutil*arm64.whl -w fused
+pip3 install --force-reinstall fused/psutil*.whl
+```
+
+Check the results before building:
+
+```bash
+# psutil should say: x86_64 arm64
+lipo -archs $(python3 -c "import psutil._psutil_osx as m; print(m.__file__)")
+
+# Your Python itself should also say (use your installed version number): x86_64 arm64
+lipo -archs /Library/Frameworks/Python.framework/Versions/3.11/bin/python3.11
+```
+
+The compiled file will be inside the `/dist` folder for each OS.
 
 ### PyInstaller .spec files
 
@@ -209,7 +236,7 @@ a = Analysis(
         ('src', 'src'),
     ],
     hiddenimports=[
-        'config', 'main', 'i18n', 'idiomas_adobe', 'interfaz', 'permisos_admin', 'resource_helper', 'shared_state', 'simi', 'traduccion_rutas', 'utils_adobe', 'utils_app', 'utils_archivos', 'utils_adobe_cdn', 'platform', 'os', 'sys', 'psutil', 'lzma', 'webbrowser', 'requests', 'subprocess', 'shutil', 'zipfile', 'ctypes', 'xml.etree.ElementTree', 'colorama', 'textwrap', 'pathlib', 'typing', 'urllib.parse', 're', 'runpy', 'time', 'tkinter', 'threading', 'queue', 'plistlib', 'uuid', 'tempfile', 'tkinterdnd2'
+        'config', 'main', 'i18n', 'idiomas_adobe', 'interfaz', 'permisos_admin', 'resource_helper', 'shared_state', 'simi', 'traduccion_rutas', 'utils_adobe', 'utils_app', 'utils_archivos', 'utils_adobe_cdn', 'platform', 'os', 'sys', 'psutil', 'lzma', 'webbrowser', 'requests', 'subprocess', 'shutil', 'zipfile', 'ctypes', 'xml.etree.ElementTree', 'colorama', 'textwrap', 'pathlib', 'typing', 'urllib.parse', 're', 'runpy', 'time', 'tkinter', 'threading', 'queue', 'plistlib', 'uuid', 'tempfile', 'tkinterdnd2', 'importlib.util', 'asyncio'
     ],
     hookspath=[],
     hooksconfig={},
@@ -254,6 +281,8 @@ app = BUNDLE(
 )
 </pre>
 </details>
+
+In order to compile an universal binary for macOS you must use `target_arch='universal2'` instead of `None`.
 
 For some reason, building with `pyinstaller` arguments directly from the terminal doesn't compile correctly and I have no idea why. Maybe I'm the one doing it wrong, or maybe PyInstaller is just being difficult :P
 
