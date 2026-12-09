@@ -4,7 +4,7 @@
 """
 Funciones relacionadas al manejo de archivos: descarga, copia, lectura
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -724,7 +724,7 @@ def _manejar_archivo_existente(ruta_archivo: str, auto_unzip: bool, ruta_unzip: 
                                ruta_comun: Optional[str], muestra_existente: bool) -> Tuple[bool, Optional[str]]:
     """ Helper para manejar archivos existentes """
     if muestra_existente:
-        muestra_contenido(f"{Fore.LIGHTCYAN_EX}{TEXTOS['archivo_existente']}\n[{ruta_archivo}]")
+        muestra_contenido(f"{Fore.LIGHTCYAN_EX}{TEXTOS['archivo_existente']} [{ruta_archivo}]")
 
     if not _descomprime_descarga(ruta_archivo, auto_unzip, ruta_unzip, ruta_comun):
         return False, None
@@ -766,7 +766,7 @@ def _descargar_archivo_nuevo(url: str, ruta_archivo: str, carpeta_base: str,
             muestra_contenido(f"{Fore.LIGHTRED_EX}{TEXTOS['descarga_a_medias_1']} {TEXTOS['descarga_a_medias_2']} {descargado} bytes, {TEXTOS['descarga_a_medias_3']} {tamanio_total} bytes.\n")
             return False, None
 
-        muestra_contenido(f"{Fore.LIGHTGREEN_EX}{TEXTOS['descarga_exitosa']}\n[{ruta_archivo}]")
+        muestra_contenido(f"{Fore.LIGHTGREEN_EX}{TEXTOS['descarga_exitosa']} [{ruta_archivo}]")
 
     if ruta_archivo.lower().endswith('.zip'): # Descarga de GitHub = fallback
         _agrega_comentario_zip(ruta_archivo, COMENTARIO_ZIP_FALLBACK)
