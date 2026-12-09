@@ -4,7 +4,7 @@
 """
 Funciones que permiten cambiar y restaurar los idiomas de los programas de Adobe
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -55,7 +55,7 @@ def cambiar_idioma_programa(programa_key):
     NOMBRE_PROGRAMA = config['nombre']
 
     titulo_menu = titulo_subrayado(
-        f"{TEXTOS['cambiar_idioma']} {NOMBRE_PROGRAMA} {version_adobe} {TEXTOS['al']} {idioma_menu_ui}"
+        f"{TEXTOS['cambiar_idioma']} Adobe {NOMBRE_PROGRAMA} {version_adobe} {TEXTOS['al']} {idioma_menu_ui}"
     )
 
     # Interfaz superior
@@ -93,7 +93,7 @@ def cambiar_idioma_programa(programa_key):
     )
 
     # Cierra el programa
-    chequea_cierra_app(f"Adobe {NOMBRE_PROGRAMA} {version_adobe}")
+    chequea_cierra_app(f"Adobe {NOMBRE_PROGRAMA} {version_adobe}", titulo_menu)
     borde_inferior()
 
     # Chequea si el archivo XML existe (si se necesita)
@@ -132,10 +132,9 @@ def cambiar_idioma_programa(programa_key):
 
         desde_adobe = False
         if not os.path.exists(ruta_cache_locale):
-            muestra_contenido(f"{TEXTOS['buscando_paquete_idioma']}\n")
             desde_adobe = descarga_desde_adobe(programa_key, version_adobe, locale_xml, Path(ruta_cache_locale))
             if desde_adobe:
-                muestra_contenido(f"{Fore.LIGHTGREEN_EX}{TEXTOS['descarga_exitosa']}\n[{ruta_cache_locale}]")
+                muestra_contenido(f"{Fore.LIGHTGREEN_EX}{TEXTOS['descarga_exitosa']} [{ruta_cache_locale}]")
 
         descarga_exitosa, _ = descargar_archivo(
             url_locale,
@@ -169,8 +168,8 @@ def cambiar_idioma_programa(programa_key):
     # Ejecuta todas las operaciones pendientes de un solo saque
     if shared_state.operaciones_pendientes_admin:
         success, results, error = ejecutar_operaciones_pendientes(
-            titulo=f"Cambiar idioma de {NOMBRE_PROGRAMA} al {idioma_menu_ui}",
-            mensaje=f"Se requieren permisos de Administrador para cambiar el idioma de {NOMBRE_PROGRAMA} {version_adobe}.",
+            titulo=f"Cambiar idioma de Adobe {NOMBRE_PROGRAMA} al {idioma_menu_ui}",
+            mensaje=f"Se requieren permisos de Administrador para cambiar el idioma de Adobe {NOMBRE_PROGRAMA} {version_adobe}.",
             muestra_mensaje_func=muestra_contenido
         )
 
@@ -183,8 +182,13 @@ def cambiar_idioma_programa(programa_key):
     # Mensaje exitoso
     if programa_key == 'photoshop':
         mensaje_extra = f"{Fore.LIGHTCYAN_EX}{TEXTOS['cambio_ps']}\n"
+
     elif programa_key == 'premiere_pro':
         mensaje_extra = f"{Fore.LIGHTYELLOW_EX}{TEXTOS['idioma_backup_1']} [{shared_state.ruta_backup_xml}]. {TEXTOS['idioma_backup_2']}\n\n{Fore.LIGHTCYAN_EX}{TEXTOS['cambio_ppro']}\n"
+
+    elif programa_key in ('indesign', 'illustrator', 'incopy'):
+            mensaje_extra = f"{Fore.LIGHTYELLOW_EX}{TEXTOS['idioma_backup_1']} [{shared_state.ruta_backup_xml}]. {TEXTOS['idioma_backup_2']}\n\n{Fore.LIGHTCYAN_EX}{TEXTOS['cambio_espacio_trabajo']}\n"
+
     else:
         mensaje_extra = f"{Fore.LIGHTYELLOW_EX}{TEXTOS['idioma_backup_1']} [{shared_state.ruta_backup_xml}]. {TEXTOS['idioma_backup_2']}\n"
 
@@ -227,7 +231,7 @@ def restaurar_xml_programa(programa_key):
     # Photoshop no restaura, solo muestra indicaciones
     if programa_key == 'photoshop':
         titulo_menu = titulo_subrayado(
-            f"{TEXTOS['menu_restaurar_xml']} {TEXTOS['de']} {NOMBRE_PROGRAMA} {version_adobe} {TEXTOS['menu_usando_bak']}"
+            f"{TEXTOS['menu_restaurar_xml']} {TEXTOS['de']} Adobe {NOMBRE_PROGRAMA} {version_adobe} {TEXTOS['menu_usando_bak']}"
         )
         limpia_pantalla()
         borde_superior(f"{TEXTOS['simi_titulo']}", f"v{VERSION_ACTUAL_SIMI}")
@@ -242,7 +246,7 @@ def restaurar_xml_programa(programa_key):
         return True
 
     titulo_menu = titulo_subrayado(
-        f"{TEXTOS['menu_restaurar_xml']} {TEXTOS['de']} {NOMBRE_PROGRAMA} {version_adobe} {TEXTOS['menu_usando_bak']}"
+        f"{TEXTOS['menu_restaurar_xml']} {TEXTOS['de']} Adobe {NOMBRE_PROGRAMA} {version_adobe} {TEXTOS['menu_usando_bak']}"
     )
 
     # Interfaz superior
@@ -277,7 +281,7 @@ def restaurar_xml_programa(programa_key):
     )
 
     # Cierra el programa
-    chequea_cierra_app(f"Adobe {NOMBRE_PROGRAMA} {version_adobe}")
+    chequea_cierra_app(f"Adobe {NOMBRE_PROGRAMA} {version_adobe}", titulo_menu)
     borde_inferior()
 
     # Chequea si el archivo .bak existe
@@ -311,8 +315,8 @@ def restaurar_xml_programa(programa_key):
     # Ejecuta todas las operaciones pendientes de un solo saque
     if shared_state.operaciones_pendientes_admin:
         success, results, error = ejecutar_operaciones_pendientes(
-            titulo=f"Restaurar idioma de {NOMBRE_PROGRAMA} {version_adobe}",
-            mensaje=f"Se requieren permisos de Administrador para restaurar el idioma de {NOMBRE_PROGRAMA} {version_adobe}.",
+            titulo=f"Restaurar idioma de Adobe {NOMBRE_PROGRAMA} {version_adobe}",
+            mensaje=f"Se requieren permisos de Administrador para restaurar el idioma de Adobe {NOMBRE_PROGRAMA} {version_adobe}.",
             muestra_mensaje_func=muestra_contenido
         )
 
