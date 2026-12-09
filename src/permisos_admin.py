@@ -4,14 +4,13 @@
 """
 Funciones que permiten realizar tareas que requieren permisos de administrador
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
 import platform
 import os
 import subprocess
-import time
 from colorama import Fore
 
 # Imports Simi
@@ -301,7 +300,11 @@ def _ejecutar_operaciones_macos(operaciones, titulo, mensaje, mostrar_mensaje):
             return True, [], ""
 
         # Construye comandos
-        comando_completo = " && ".join(comandos)
+        comando_completo = (
+            "T0=$(perl -MTime::HiRes=time -e 'print time') && "
+            + " && ".join(comandos)
+            + " && perl -MTime::HiRes=time -e 'printf(q(%.1f), time - shift)' $T0"
+        )
         comando_escapado = comando_completo.replace('\\', '\\\\').replace('"', '\\"')
 
         # AppleScript para ejecutar con permisos de admin
@@ -331,7 +334,8 @@ def _ejecutar_operaciones_macos(operaciones, titulo, mensaje, mostrar_mensaje):
         output = resultado.stdout.strip()
 
         if resultado.returncode == 0 and output.startswith("SUCCESS:") and archivos_totales > 0:
-            _mostrar_progreso_copia_macos(archivos_totales, mostrar_mensaje)
+            duracion = float(output.splitlines()[-1].split(":")[-1])
+            _mostrar_progreso_copia_macos(archivos_totales, mostrar_mensaje, duracion)
 
         # Limpia archivos temporales
         _limpiar_archivos_temporales(archivos_temporales)
@@ -363,21 +367,14 @@ def _ejecutar_operaciones_macos(operaciones, titulo, mensaje, mostrar_mensaje):
         _limpiar_temp_copy_info(True)
         return False, [], str(e)
 
-def _mostrar_progreso_copia_macos(archivos_totales, mostrar_mensaje):
-    """ Helper para mostrar barra de progreso en macOS """
+def _mostrar_progreso_copia_macos(archivos_totales, mostrar_mensaje, duracion):
+    """ Helper para mostrar la barra de progreso en macOS (los archivos ya se copiaron con el comando admin) """
     mostrar_mensaje(f"\n{TEXTOS['copiando_idioma']}")
-    progreso = BarraProgreso(archivos_totales, modo='copia', tiempo_actualizacion=0.05)
 
-    # Simula progreso rápido ya que los archivos YA se copiaron con el comando admin
-    tiempo_estimado = min(max(archivos_totales * MACOS_PROGRESS_PER_FILE, MACOS_PROGRESS_MIN_TIME), MACOS_PROGRESS_MAX_TIME)
-    intervalo = tiempo_estimado / archivos_totales
-
-    for i in range(archivos_totales):
-        time.sleep(intervalo)
-        nombre_archivo = f"archivo_{i+1}.dat"
-        progreso.actualiza(1, nombre_archivo)
-
+    progreso = BarraProgreso(archivos_totales, modo='copia', duracion=duracion)
+    progreso.actual = archivos_totales
     progreso.finaliza()
+
     print(" " * PADDING_EXT + "│" + " " * (ANCHO_PANTALLA - 2) + "│")
 
 def _limpiar_archivos_temporales(archivos_temporales):
