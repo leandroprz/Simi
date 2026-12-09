@@ -5,7 +5,7 @@
 Descarga paquetes de idioma desde los servidores de Adobe para las versiones más nuevas.
 Si algo falla, sigue con la descarga desde GitHub
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -24,7 +24,7 @@ from xml.etree import ElementTree as ET
 # Imports Simi
 from config import CONFIG_PROGRAMAS_ADOBE, CARPETA_DATOS_COMPARTIDOS, COMENTARIO_ZIP_OFICIAL
 from i18n import TEXTOS
-from interfaz import ANCHO_PANTALLA, PADDING_EXT, BarraProgreso, muestra_contenido
+from interfaz import ANCHO_PANTALLA, PADDING_EXT, BarraProgreso, TextoAnimado, muestra_contenido
 
 # Constantes de los servidores de Adobe
 _URL_PRODUCTOS = (
@@ -319,14 +319,15 @@ def descarga_desde_adobe(programa_key: str, anio: int, locale_xml: str, ruta_zip
     carpeta_temporal = ruta_zip_destino.parent / f"_temp_{sap}_{locale_xml}"
 
     try:
-        resultado = _busca_producto(sap, f"{major_version}.")
-        if resultado is None:
-            return False
-        _, guid = resultado
+        with TextoAnimado(TEXTOS['buscando_paquete_idioma'], borrar_al_salir=True):
+            resultado = _busca_producto(sap, f"{major_version}.")
+            if resultado is None:
+                return False
+            _, guid = resultado
 
-        info_paquete = _paquete_de_idioma(guid, locale_xml)
-        if info_paquete is None:
-            return False
+            info_paquete = _paquete_de_idioma(guid, locale_xml)
+            if info_paquete is None:
+                return False
 
         if carpeta_temporal.exists():
             shutil.rmtree(carpeta_temporal)
