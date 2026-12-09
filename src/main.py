@@ -4,7 +4,7 @@
 """
 Main script con menús y pantalla principal
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -27,6 +27,13 @@ def _linea_menu(numero, texto):
     """ Helper para alinear las opciones del menú con 1 y 2 dígitos """
     etiqueta = f"[{numero}]"
     return f"{etiqueta:>4} {texto}\n"
+
+def pide_opcion(opciones_validas):
+    """ Pide una opción al usuario y repite el input (sin limpiar la pantalla) hasta que sea válida """
+    seleccion = muestra_input_usuario().strip()
+    while seleccion not in opciones_validas:
+        seleccion = muestra_input_usuario(f"{TEXTOS['input_error_menu']}").strip()
+    return seleccion
 
 def pantalla_splash():
     """ Muestra mensaje sobre uso de las locales en Simi """
@@ -72,7 +79,7 @@ def menu_principal():
         )
         borde_inferior()
 
-        seleccion = muestra_input_usuario().strip()
+        seleccion = pide_opcion({str(n) for n in range(1, 9)})
 
         if seleccion == '1':
             shared_state.idioma_menu_ui = 'español' if shared_state.idioma_simi == 'es' else 'Spanish'
@@ -99,8 +106,6 @@ def menu_principal():
         elif seleccion == '8':
             from utils_app import cierra_programa
             cierra_programa()
-        else:
-            muestra_input_usuario(f"{TEXTOS['input_error_menu']}").strip()
 
 def menu_idioma_simi():
     """
@@ -120,7 +125,7 @@ def menu_idioma_simi():
         )
         borde_inferior()
 
-        seleccion = muestra_input_usuario().strip()
+        seleccion = pide_opcion({'1', '2', '3'})
 
         if seleccion == '1':
             shared_state.idioma_simi = 'es'
@@ -134,8 +139,6 @@ def menu_idioma_simi():
             return
         elif seleccion == '3':
             return
-        else:
-            muestra_input_usuario(f"{TEXTOS['input_error_menu']}").strip()
 
 def _mostrar_idioma_cambiado(nombre_idioma: str) -> None:
     """ Helper para mostrar confirmación de cambio de idioma """
@@ -166,6 +169,7 @@ def menu_secundario(modo='cambiar'):
     opcion_ayuda = opcion_principal + 1
     opcion_reportar = opcion_principal + 2
     opcion_salir = opcion_principal + 3
+    opciones_validas = set(opciones_anio) | {str(n) for n in range(opcion_principal, opcion_salir + 1)}
 
     menu_anios = "".join(_linea_menu(n, f"Adobe {anio}") for n, anio in enumerate(ANIOS_ADOBE, 1))
 
@@ -188,7 +192,7 @@ def menu_secundario(modo='cambiar'):
         )
         borde_inferior()
 
-        seleccion = muestra_input_usuario().strip()
+        seleccion = pide_opcion(opciones_validas)
 
         if seleccion in opciones_anio:
             shared_state.version_adobe = opciones_anio[seleccion]
@@ -205,8 +209,6 @@ def menu_secundario(modo='cambiar'):
         elif seleccion == str(opcion_salir):
             from utils_app import cierra_programa
             cierra_programa()
-        else:
-            muestra_input_usuario(f"{TEXTOS['input_error_menu']}").strip()
 
 def menu_terciario(modo='cambiar'):
     """
@@ -277,7 +279,7 @@ def menu_terciario(modo='cambiar'):
         muestra_contenido(''.join(menu_items))
         borde_inferior()
 
-        seleccion = muestra_input_usuario().strip()
+        seleccion = pide_opcion(set(numero_a_key) | {str(n) for n in range(opcion_menu_principal, opcion_salir + 1)})
 
         # Menús
         if seleccion == str(opcion_menu_principal):
@@ -296,8 +298,6 @@ def menu_terciario(modo='cambiar'):
                 cambiar_idioma_programa(prog_key)
             else:
                 restaurar_xml_programa(prog_key)
-        else:
-            muestra_input_usuario(f"{TEXTOS['input_error_menu']}").strip()
 
 if __name__ == "__main__":
     try:
