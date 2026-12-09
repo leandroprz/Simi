@@ -4,7 +4,7 @@
 """
 Funciones relacionadas a la app Simi
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
