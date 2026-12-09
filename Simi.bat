@@ -5,7 +5,7 @@ setlocal enabledelayedexpansion
 :: Simi - Launcher (Windows)
 :: Chequea dependencias, las instala en caso de ser necesario y luego ejecuta la app
 
-:: Copyright (C) 2025 Leandro Pérez
+:: Copyright (C) Leandro Pérez
 :: Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 
 :: Chequea permisos admin
@@ -31,7 +31,7 @@ python --version >nul 2>&1
 if %errorlevel% neq 0 (
     echo Error: Python no está instalado en tu sistema operativo o no está presente en PATH.
     echo.
-    echo Instalá Python 3.8 o superior desde https://www.python.org/downloads/
+    echo Instalá Python 3.11 o superior desde https://www.python.org/downloads/windows/
     echo.
     pause
     exit /b 1
