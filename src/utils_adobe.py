@@ -4,7 +4,7 @@
 """
 Funciones relacionadas a los programas de Adobe
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
@@ -15,8 +15,7 @@ from colorama import Fore
 from pathlib import Path
 
 # Imports Simi
-import shared_state
-from interfaz import muestra_contenido, borde_inferior, muestra_input_usuario, titulo_subrayado, limpia_pantalla, borde_superior
+from interfaz import muestra_contenido, borde_inferior, muestra_input_usuario, limpia_pantalla, borde_superior, TextoAnimado
 from i18n import TEXTOS
 from config import VERSION_ACTUAL_SIMI, VERSIONES_ADOBE_MACOS, RUTAS_ADOBE_MACOS, CONFIG_PROGRAMAS_ADOBE, RUTAS_COMUN_ADOBE
 
@@ -27,11 +26,8 @@ _ES_MACOS = _SISTEMA_OPERATIVO == 'Darwin'
 
 if _ES_WINDOWS:
     _PROGRAMW6432 = os.environ.get('PROGRAMW6432', '')
-    _PROGRAMFILES_X86 = os.environ.get('PROGRAMFILES(X86)', '')
-    _RUTAS_PROGRAM_FILES = [_PROGRAMW6432, _PROGRAMFILES_X86]
 else:
     _PROGRAMW6432 = ''
-    _RUTAS_PROGRAM_FILES = []
 
 def ruta_datos_compartidos(programa_key: str, version_adobe: int) -> Optional[str]:
     """
@@ -247,42 +243,13 @@ def _finaliza_arbol_de_procesos(proceso) -> bool:
     except (psutil.NoSuchProcess, psutil.AccessDenied):
         return False
 
-def _requiere_permisos_para_cerrar_proceso(proceso) -> bool:
-    """
-    Determina si se necesitan permisos administrativos para cerrar un proceso
-
-    Args:
-        proceso: Proceso de psutil
-
-    Returns:
-        True si requiere permisos admin
-    """
-    import psutil
-
-    try:
-        ruta_exe = proceso.exe()
-
-        if _ES_MACOS:
-            rutas_sistema = ['/Applications', '/System', '/usr', '/bin', '/sbin']
-            return any(ruta_exe.startswith(ruta) for ruta in rutas_sistema)
-
-        elif _ES_WINDOWS:
-            return any(
-                ruta_exe.lower().startswith(ruta.lower())
-                for ruta in _RUTAS_PROGRAM_FILES if ruta
-            )
-
-    except (psutil.NoSuchProcess, psutil.AccessDenied):
-        return True
-
-    return False
-
-def chequea_cierra_app(nombre_app: str) -> bool:
+def chequea_cierra_app(nombre_app: str, titulo_menu: str) -> bool:
     """
     Chequea si una aplicación está ejecutándose y pregunta al usuario si quiere cerrarla
 
     Args:
         nombre_app: Nombre de la aplicación a chequear (ej: "Adobe After Effects", "audition", "Photoshop")
+        titulo_menu: Título subrayado que se muestra en cada pantalla (cambiar o restaurar idioma)
 
     Returns:
         True si la app se encontró, False si no estaba abierta
@@ -294,10 +261,6 @@ def chequea_cierra_app(nombre_app: str) -> bool:
 
     muestra_contenido(f"{Fore.LIGHTRED_EX}¡{nombre_app} {TEXTOS['programa_abierto']}\n")
     borde_inferior()
-
-    titulo_menu = titulo_subrayado(
-        f"{TEXTOS['cambiar_idioma']} {nombre_app} {TEXTOS['al']} {shared_state.idioma_menu_ui}"
-    )
 
     # Acepta input S/s (español) o Y/y (inglés) para sí, N/n para no
     respuesta_si = ('S', 'Y')
@@ -321,32 +284,13 @@ def chequea_cierra_app(nombre_app: str) -> bool:
         else:
             muestra_contenido(f"{TEXTOS['input_error_sn']}")
 
-    necesita_permisos_admin = any(
-        _requiere_permisos_para_cerrar_proceso(p)
-        for p in procesos_coinciden
-    )
+    # Cierra el programa ahora, antes de descargar o copiar cualquier archivo
+    limpia_pantalla()
+    borde_superior(f"{TEXTOS['simi_titulo']}", f"v{VERSION_ACTUAL_SIMI}")
+    muestra_contenido(f"\n{TEXTOS['simi_descripcion']}\n\n\n{titulo_menu}\n")
 
-    if not necesita_permisos_admin:
-        contador = sum(
-            1 for proc in procesos_coinciden
-            if _finaliza_arbol_de_procesos(proc)
-        )
-        return contador > 0
-
-    # Si requiere permisos administrativos, agrega a operaciones pendientes
-    if shared_state.operaciones_pendientes_admin is None:
-        shared_state.operaciones_pendientes_admin = []
-
-    for proc in procesos_coinciden:
-        if _ES_MACOS:
-            cmd = f"kill -TERM {proc.pid} 2>/dev/null || kill -KILL {proc.pid} 2>/dev/null"
-        else:
-            cmd = f'taskkill /PID {proc.pid} /F'
-
-        shared_state.operaciones_pendientes_admin.append({
-            'tipo': 'comando',
-            'comando': cmd,
-            'descripcion': f'{TEXTOS["cerrar_app"]} {nombre_app} (PID: {proc.pid})'
-        })
+    with TextoAnimado(f"{TEXTOS['cerrando']} {nombre_app}..."):
+        for proc in procesos_coinciden:
+            _finaliza_arbol_de_procesos(proc)
 
     return True
