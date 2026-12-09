@@ -4,14 +4,14 @@
 """
 Configuración general de Simi
 
-Copyright (C) 2025 Leandro Pérez
+Copyright (C) Leandro Pérez
 Este proyecto está bajo la Licencia GPLv2 - ver LICENSE para más detalles
 """
 
 import os
 
 # Constantes Simi
-VERSION_ACTUAL_SIMI = "3.1"
+VERSION_ACTUAL_SIMI = "3.2"
 NOMBRE_RELEASE = "Simi_v"
 
 # URLs locales, releases, etc
